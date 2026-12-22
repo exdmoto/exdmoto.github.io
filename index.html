@@ -214,7 +214,21 @@ body{background:#000}
 .shop-note a{color:#fff}
 
 .card .buy{margin-top:16px}
-.iglink{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#fff;font-size:14px;font-weight:700;letter-spacing:.04em}.igavatar{width:28px;height:28px;border-radius:50%;object-fit:cover;border:1px solid var(--line);background:#000;flex:none}</style>
+.iglink{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#fff;font-size:14px;font-weight:700;letter-spacing:.04em}.igavatar{width:28px;height:28px;border-radius:50%;object-fit:cover;border:1px solid var(--line);background:#000;flex:none}
+.faq-reviews{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.faq-reviews .faq-grid{display:block}
+.faq-reviews .sec-head{margin-bottom:18px}
+.review-box{border:1px solid var(--line);border-radius:14px;padding:20px;background:#101010}
+.review-empty{color:#c4c4c0;line-height:1.6;margin:0 0 18px}
+.review-form{display:grid;gap:12px}
+.review-form label{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#aaa}
+.review-form input,.review-form select,.review-form textarea{width:100%;margin-top:6px;background:#000;color:#fff;border:1px solid #333;border-radius:9px;padding:12px;font:inherit;font-size:15px}
+.review-form textarea{min-height:110px;resize:vertical}
+.review-form button{background:#fff;color:#000;border:0;border-radius:99px;padding:14px;font-weight:800;font-size:15px;cursor:pointer}
+.review-note{color:#999;font-size:13px;line-height:1.6;margin:0}
+.review-note a{color:#fff}
+@media(max-width:900px){.faq-reviews{grid-template-columns:1fr;gap:44px}}
+</style>
 </head>
 <body>
 <header><div class="wrap hbar">
@@ -253,6 +267,8 @@ body{background:#000}
 </section>
 
 <section id="faq">
+<div class="faq-reviews">
+<div class="faq-col">
 <div class="faq-grid">
 <div class="sec-head"><h2>FAQ</h2><p class="sub">Fitment, colors, and sizing — the short version.</p></div>
 <div class="faq-list">
@@ -262,6 +278,22 @@ body{background:#000}
 <div><h3>When will my order ship?</h3><p>Orders ship from Walnut, California with flat $12 UPS Ground shipping, added at checkout. US shipping only. Ordering 2 or more parts? DM <a href="https://instagram.com/exd.moto" target="_blank" rel="noopener">@exd.moto</a> on Instagram and we'll send one combined Stripe payment link with a single $12 shipping charge — don't pay through the per-item Buy Now buttons.</p></div>
 <div><h3>Can I pick up locally?</h3><p>Yes — local pickup in Walnut, California, arranged by DM on Instagram <a href="https://instagram.com/exd.moto" target="_blank" rel="noopener">@exd.moto</a>, with no shipping fee. DM us first and do NOT use the Buy Now buttons — Buy Now adds the $12 shipping fee.</p></div>
 <div><h3>How do I contact EXD?</h3><p>DM us on Instagram: <a href="https://instagram.com/exd.moto" target="_blank" rel="noopener">@exd.moto</a>.</p></div>
+</div>
+</div>
+</div>
+<div class="reviews-col" id="reviews">
+<div class="sec-head"><h2>Reviews</h2><p class="sub">Bought a part? Leave a review.</p></div>
+<div class="review-box">
+<p class="review-empty">No reviews yet. Be the first — tell us how it fits and rides.</p>
+<form class="review-form" id="reviewForm">
+<label>Your name<input name="name" required autocomplete="name" placeholder="Name"></label>
+<label>Product<select name="product"><option>Foot Pegs</option><option>Shiftlock</option><option>Aluminum Handlebar</option><option>Titanium Vented Plate</option><option>Belt Motor Cover</option></select></label>
+<label>Rating<select name="rating"><option>5 stars</option><option>4 stars</option><option>3 stars</option><option>2 stars</option><option>1 star</option></select></label>
+<label>Your review<textarea name="review" required placeholder="How does it fit? How was install? How does it ride?"></textarea></label>
+<button type="submit">Send Review</button>
+<p class="review-note">Send opens your email to EXD. Want to add a photo? DM it to <a href="https://instagram.com/exd.moto" target="_blank" rel="noopener">@exd.moto</a> on Instagram. Reviews are posted after we check the order.</p>
+</form>
+</div>
 </div>
 </div>
 </section>
@@ -401,6 +433,7 @@ $("#sheet").addEventListener("click",function(e){if(e.target===this)closeDetail(
 
 $("#overlay").addEventListener("click",closeDetail);
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeDetail()});
+var rf=$("#reviewForm");if(rf)rf.addEventListener("submit",function(e){e.preventDefault();var f=new FormData(rf);var body="Name: "+f.get("name")+"\nProduct: "+f.get("product")+"\nRating: "+f.get("rating")+"\n\n"+f.get("review");location.href="mailto:exdmoto.github.io@gmail.com?subject="+encodeURIComponent("EXD Review - "+f.get("product"))+"&body="+encodeURIComponent(body)});
 renderGrid();
 })();
 </script>
