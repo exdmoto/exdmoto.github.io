@@ -79,7 +79,7 @@ section{padding:76px 0 0;scroll-margin-top:88px}
 .colors{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line2)}
 .colors button{min-height:46px;border:0;background:#0f0f0f;color:#c9c9c5;font-size:15px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:9px}
 .colors button+button{border-left:1px solid var(--line)}
-.colors button.on{background:#fff;color:#0a0a0a;font-weight:700}
+.colors button.on{background:#fff;color:#0a0a0a;font-weight:700}.buy.choose{cursor:pointer}@keyframes colorPulse{0%,100%{box-shadow:inset 0 0 0 2px #635bff}50%{box-shadow:inset 0 0 0 4px #635bff;background:#635bff;color:#fff}}.colors button.pulse{animation:colorPulse .45s ease-in-out 3}
 .swatch{width:14px;height:14px;border:1px solid #777;flex:none}
 .swatch.black{background:#151515}.swatch.silver{background:#d9d9d9}
 .add{margin-top:16px;width:100%;background:#fff;color:#0a0a0a;border:1px solid #fff;min-height:54px;font-family:var(--display);font-size:21px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
@@ -335,13 +335,15 @@ function colorButtons(p,context){
     }).join("")+"</div>";
 }
 function buyHref(p){var c=selectedColors[p.id]||(p.colors&&p.colors[0])||"Black";return p.pay[c]||p.pay.Black||p.pay.Silver}
-function buyLabel(p){return (p.colors&&p.colors.length===1)?"Buy Now":"Buy Now \u00b7 "+(selectedColors[p.id]||"Black")}
+function needsChoice(p){return p.colors&&p.colors.length>1&&!selectedColors[p.id]}
+function buyLabel(p){if(needsChoice(p))return "Choose";return (p.colors&&p.colors.length===1)?"Buy Now":"Buy Now \u00b7 "+selectedColors[p.id]}
+function buyButton(p,context){if(!p.pay)return "";if(needsChoice(p))return '<button type="button" class="buy choose" data-choose="'+p.id+'" data-context="'+context+'" aria-label="Choose a color for '+esc(p.name)+'">Choose</button>';return '<a class="buy" href="'+buyHref(p)+'" target="_blank" rel="noopener">'+buyLabel(p)+'</a>'}
 function cardHTML(p){
   return '<article class="card"><button type="button" class="ph" data-detail="'+p.id+'" aria-label="View '+esc(p.name)+'"><img loading="lazy" src="'+((p.imgs&&selectedColors[p.id]&&p.imgs[selectedColors[p.id]])||p.img)+'" alt="'+esc(p.alt)+'"></button>'
     +'<div class="card-body"><h3><button type="button" data-detail="'+p.id+'">'+esc(p.name)+'</button></h3>'
     +'<div class="fit">'+esc(FITMENT)+'</div><div class="price">'+money(p.price)+'</div>'
     +'<div class="option-label">Color</div>'+colorButtons(p,"card")
-    +(p.pay?'<a class="buy" href="'+buyHref(p)+'" target="_blank" rel="noopener">'+buyLabel(p)+'</a>':"")+'</div></article>';
+    +buyButton(p,"card")+'</div></article>';
 }
 function renderGrid(){$("#grid").innerHTML=PRODUCTS.map(cardHTML).join("")}
 function productById(id){return PRODUCTS.filter(function(p){return p.id===id})[0]}
@@ -354,6 +356,17 @@ document.addEventListener("click",function(e){
     var c=colorBtn.getAttribute("data-color");selectedColors[pid]=(selectedColors[pid]===c?null:c);
     renderGrid();
     if(colorBtn.getAttribute("data-context")==="detail")openDetail(pid);
+    return;
+  }
+  var chooseBtn=e.target.closest("[data-choose]");
+  if(chooseBtn){
+    e.preventDefault();
+    var cpid=chooseBtn.getAttribute("data-choose");
+    var ctx=chooseBtn.getAttribute("data-context");
+    var scope=chooseBtn.closest("article")||chooseBtn.closest("#sheetIn")||document;
+    var btns=scope.querySelectorAll('[data-color][data-product="'+cpid+'"][data-context="'+ctx+'"]');
+    btns.forEach(function(b){b.classList.remove("pulse");void b.offsetWidth;b.classList.add("pulse");setTimeout(function(){b.classList.remove("pulse")},1500)});
+    if(btns[0])btns[0].focus();
     return;
   }
   var det=e.target.closest("[data-detail]");
@@ -373,7 +386,7 @@ function openDetail(id){
     +'<h4>Specs</h4><table><tbody>'
     +p.specs.map(function(r){return "<tr><th>"+esc(r[0])+"</th><td>"+esc(r[1])+"</td></tr>"}).join("")
     +'</tbody></table><div class="dbuy">'
-    +(p.pay?'<a class="buy" href="'+buyHref(p)+'" target="_blank" rel="noopener">'+buyLabel(p)+'</a>':"")+'</div>'
+    +buyButton(p,"detail")+'</div>'
     +'<p class="shop-note" style="text-align:left;margin:14px 0 0">Ordering 2+ parts? DM <a href="https://instagram.com/exd.moto" target="_blank" rel="noopener">@exd.moto</a> for one combined Stripe payment link with a single $12 shipping charge — do not use Buy Now per item. Walnut pickup? DM first, no shipping fee, do not use Buy Now.</p>'
     +'</div></div>';
   $("#overlay").classList.add("on");$("#sheet").classList.add("on");
